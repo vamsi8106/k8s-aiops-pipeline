@@ -1,0 +1,11 @@
+models/
+logs/
+__pycache__/
+*.pyc
+*.pyo
+.env
+.venv/
+.git/
+.gitignore
+*.egg-info/
+.DS_Store

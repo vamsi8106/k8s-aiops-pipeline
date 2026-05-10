@@ -1,0 +1,12 @@
+backend/models/
+backend/logs/
+backend/.venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+.DS_Store
+*.egg-info/
+qwen_inference.py
+ROADMAP.md
