@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: qwen3-backend
+  namespace: qwen3
+spec:
+  selector:
+    app: qwen3-backend
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8003
+      targetPort: 8003
