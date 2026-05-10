@@ -1,0 +1,45 @@
+replicaCount: 1
+
+image:
+  repository: vamsi8106/qwen3-backend
+  tag: phase-2
+  pullPolicy: Always
+
+namespace: qwen3
+
+service:
+  type: ClusterIP
+  port: 8003
+
+config:
+  modelPath: /app/models/Qwen3-0.6B
+  host: "0.0.0.0"
+  port: "8003"
+  logLevel: INFO
+  maxNewTokensDefault: "512"
+
+resources:
+  requests:
+    cpu: "1"
+    memory: "2Gi"
+  limits:
+    cpu: "2"
+    memory: "4Gi"
+
+persistence:
+  storageClassName: standard
+  size: 5Gi
+  hostPath: /models
+
+probes:
+  readiness:
+    initialDelaySeconds: 20
+    periodSeconds: 10
+    failureThreshold: 3
+  liveness:
+    initialDelaySeconds: 40
+    periodSeconds: 15
+    failureThreshold: 3
+
+podAntiAffinity:
+  enabled: true
