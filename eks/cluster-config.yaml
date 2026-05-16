@@ -1,0 +1,47 @@
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: qwen3-cluster
+  region: us-east-1
+  version: "1.32"
+
+# Spread nodes across 2 availability zones for high availability
+availabilityZones:
+  - us-east-1a
+  - us-east-1b
+
+managedNodeGroups:
+  - name: qwen3-nodes
+    instanceType: t3.medium
+    minSize: 1
+    maxSize: 3
+    desiredCapacity: 2
+    volumeSize: 20
+    amiFamily: Ubuntu2204
+
+    # Allow SSH access to nodes (optional, useful for debugging)
+    ssh:
+      allow: false
+
+    # IAM policies attached to node group role
+    iam:
+      withAddonPolicies:
+        ebs: true          # needed for PersistentVolumes
+        albIngress: true   # needed for AWS Load Balancer in Phase 8
+
+    labels:
+      role: worker
+      env: dev
+
+    tags:
+      project: k8s-aiops
+      phase: "4"
+
+# Enable CloudWatch logging for the control plane
+cloudWatch:
+  clusterLogging:
+    enableTypes:
+      - api
+      - audit
+      - authenticator

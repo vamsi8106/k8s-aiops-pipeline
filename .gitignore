@@ -10,3 +10,5 @@ __pycache__/
 *.egg-info/
 qwen_inference.py
 ROADMAP.md
+awscliv2.zip
+aws/

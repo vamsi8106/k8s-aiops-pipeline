@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: model-download
+  namespace: qwen3
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: downloader
+          image: amazon/aws-cli:latest
+          command:
+            - /bin/sh
+            - -c
+            - |
+              echo "Downloading model from S3 to EFS..."
+              aws s3 cp s3://qwen3-models-080440228465/Qwen3-0.6B/ /models/Qwen3-0.6B/ --recursive
+              echo "Download complete."
+              ls -lh /models/Qwen3-0.6B/
+          volumeMounts:
+            - name: model-storage
+              mountPath: /models
+      volumes:
+        - name: model-storage
+          persistentVolumeClaim:
+            claimName: qwen3-model-efs-pvc

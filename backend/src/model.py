@@ -1,8 +1,11 @@
+from pathlib import Path
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from src.logger import get_logger
 from config import MODEL_PATH, MAX_NEW_TOKENS_DEFAULT
 
 logger = get_logger(__name__)
+
+HF_MODEL_ID = "Qwen/Qwen3-0.6B"
 
 _tokenizer = None
 _model = None
@@ -10,9 +13,20 @@ _model = None
 
 def load_model():
     global _tokenizer, _model
-    logger.info(f"Loading model from {MODEL_PATH}")
-    _tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH)
-    _model = AutoModelForCausalLM.from_pretrained(MODEL_PATH, torch_dtype="auto", device_map="auto")
+
+    if Path(MODEL_PATH).exists():
+        logger.info(f"Loading model from local path: {MODEL_PATH}")
+        model_id = MODEL_PATH
+        extra = {"local_files_only": True}
+    else:
+        logger.info(f"Local path not found, downloading from HuggingFace: {HF_MODEL_ID}")
+        model_id = HF_MODEL_ID
+        extra = {}
+
+    _tokenizer = AutoTokenizer.from_pretrained(model_id, **extra)
+    _model = AutoModelForCausalLM.from_pretrained(
+        model_id, torch_dtype="auto", device_map="auto", **extra
+    )
     logger.info("Model loaded successfully")
 
 
